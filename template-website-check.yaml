@@ -1,0 +1,49 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: b81b2c3d4e5f60718293a4b5c6d7e8f901
+      name: Templates/Applications
+  templates:
+    - uuid: c92c3d4e5f60718293a4b5c6d7e8f9012a
+      template: 'Website Check by Amin'
+      name: 'Website Check by Amin'
+      description: |
+        Agentless website availability check. Set the {$WEBSITE.URL} macro
+        on the host to the URL you want to monitor.
+      groups:
+        - name: Templates/Applications
+      macros:
+        - macro: '{$WEBSITE.URL}'
+          value: 'https://example.com'
+          description: 'URL to check'
+      items:
+        - uuid: da3d4e5f60718293a4b5c6d7e8f9012ab3
+          name: 'Website response code'
+          type: HTTP_AGENT
+          key: 'website.response.code'
+          delay: 1m
+          value_type: UNSIGNED
+          url: '{$WEBSITE.URL}'
+          status_codes: ''
+          timeout: 10s
+          trends: 365d
+        - uuid: eb4e5f60718293a4b5c6d7e8f9012ab3c4
+          name: 'Website response time'
+          type: HTTP_AGENT
+          key: 'website.response.time'
+          delay: 1m
+          value_type: FLOAT
+          units: s
+          url: '{$WEBSITE.URL}'
+          retrieve_mode: HEADERS
+          timeout: 10s
+          trends: 365d
+      triggers:
+        - uuid: fc5f60718293a4b5c6d7e8f9012ab3c4d5
+          expression: 'last(/Website Check by Amin/website.response.code)<>200'
+          name: 'Website is down or returning an error (code <> 200)'
+          priority: HIGH
+        - uuid: 0d60718293a4b5c6d7e8f9012ab3c4d5e6
+          expression: 'avg(/Website Check by Amin/website.response.time,5m)>3'
+          name: 'Website is slow (avg response time > 3s for 5m)'
+          priority: WARNING
